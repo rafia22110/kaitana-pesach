@@ -10,6 +10,7 @@ function doGet(e) {
   var r;
   try {
     if      (a == 'getStudent')       { r = getStudent(p.code); }
+    else if (a == 'getStudentByName') { r = getStudentByName(p.name, p.klass); }
     else if (a == 'registerStudent')  { r = registerStudent(p); }
     else if (a == 'addPoints')        { r = addPoints(p); }
     else if (a == 'submitMission')    { r = submitMission(p); }
@@ -33,6 +34,24 @@ function getStudent(code) {
       return { found:true, name:d[i][1], code:d[i][2], klass:d[i][3],
                points:Number(d[i][4])||0, stage:Number(d[i][5])||1,
                missions:Number(d[i][6])||0, tribe:d[i][7]||'' };
+    }
+  }
+  return { found: false };
+}
+
+function getStudentByName(name, klass) {
+  if (!name) return { found: false };
+  var sh = SpreadsheetApp.openById(SS_ID).getSheetByName(SH_STU);
+  var d  = sh.getDataRange().getValues();
+  var n  = dec(String(name).trim()).toLowerCase();
+  var k  = klass ? String(klass).trim() : '';
+  for (var i = 1; i < d.length; i++) {
+    var rowName  = String(d[i][1]||'').trim().toLowerCase();
+    var rowKlass = String(d[i][3]||'').trim();
+    if (rowName == n && (!k || rowKlass == k)) {
+      return { found:true, name:d[i][1], code:d[i][2], klass:d[i][3],
+               points:Number(d[i][4])||0, stage:Number(d[i][5])||1,
+               tribe:d[i][7]||'' };
     }
   }
   return { found: false };
