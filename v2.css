@@ -134,6 +134,10 @@
   box-sizing: border-box;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
+.login-input option {
+  background: #fff;
+  color: #1a1208;
+}
 
 .login-input:focus {
   outline: none;

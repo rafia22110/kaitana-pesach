@@ -11,7 +11,7 @@ const CONFIG = {
   // ---- Perplexity API ----
   // 🔑 הכנס את המפתח שלך כאן לאחר clone
   PPLX_API_KEY: 'YOUR_PERPLEXITY_API_KEY',
-  PPLX_MODEL: 'r1-1776',
+  PPLX_MODEL: 'sonar',
 
   // ---- מורה ----
   TEACHER_PASSWORD: 'teacher2026',
