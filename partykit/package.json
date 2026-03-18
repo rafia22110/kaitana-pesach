@@ -2,6 +2,7 @@
   "name": "kaitana-escape-party",
   "version": "1.0.0",
   "dependencies": {
+    "@vercel/speed-insights": "^2.0.0",
     "partykit": "^0.0.111"
   }
 }
