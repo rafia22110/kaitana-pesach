@@ -1,0 +1,7 @@
+{
+  "name": "kaitana-escape-party",
+  "version": "1.0.0",
+  "dependencies": {
+    "partykit": "^0.0.111"
+  }
+}

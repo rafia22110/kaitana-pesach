@@ -156,7 +156,7 @@ function createGroupRoom() {
       '</ol>',
     '</div>',
 
-    '<button onclick="startEscapeGame()" style="width:100%;background:linear-gradient(135deg,#FFD700,#ff8c00);color:#000;font-weight:900;font-size:18px;padding:18px;border:none;border-radius:100px;cursor:pointer;font-family:Heebo,sans-serif;">',
+    '<button onclick="partyConnect(\''+code+'\', ER.groupName, true); startEscapeGame();" style="width:100%;background:linear-gradient(135deg,#FFD700,#ff8c00);color:#000;font-weight:900;font-size:18px;padding:18px;border:none;border-radius:100px;cursor:pointer;font-family:Heebo,sans-serif;">',
       '🚀 הַתְחֵל אֶת הַמִּשְׂחָק!',
     '</button>',
     '</div>'
@@ -183,9 +183,18 @@ function joinGroupRoom() {
   var code = (document.getElementById('join-code-input').value || '').trim().toUpperCase();
   if (code.length < 4) { alert('קוֹד לֹא תָּקִין'); return; }
   ER.groupCode = code;
-  // In a real app this would sync — here we just start the game as observer
-  showToast('✅ הִצְטָרַפְתָּ לְחֶדֶר ' + code + ' — עֲקֹב אַחֲרֵי הַמְנַהֵל!');
-  setTimeout(function() { closeEscapeRooms(); }, 1500);
+  var playerName = (currentUser && currentUser.name) ? currentUser.name : 'שַׁחְקָן';
+  partyConnect(code, playerName, false);
+  showToast('✅ הִצְטָרַפְתָּ לְחֶדֶר ' + code + ' — מְסוּנְכְּרָן עִם הַמְנַהֵל!');
+  // עכשיו חכה ל-sync מהשרת — הוא ישדר את ה-state וה-currentRoom
+  // אם השרת לא זמין, השחקן יראה את מסך הפתיחה
+  setTimeout(function() {
+    if (ER.currentRoom > 0) {
+      showRoom(ER.currentRoom);
+    } else {
+      startEscapeGame();
+    }
+  }, 2000);
 }
 
 function startEscapeAlone() {
@@ -351,8 +360,10 @@ function checkRoom1(sym) {
       ER.room1.currentPuzzleIndex++;
       if (ER.room1.currentPuzzleIndex >= HIEROGLYPH_PUZZLES.length) {
         ER.room1.solved = true;
+        partyAction('room1_puzzle', { index: ER.room1.currentPuzzleIndex, solved: true });
         roomComplete(1, 80);
       } else {
+        partyAction('room1_puzzle', { index: ER.room1.currentPuzzleIndex, solved: false });
         showRoom1();
       }
     }, 1800);
@@ -441,9 +452,12 @@ function collectArtifact(id) {
   if (ER.room2.found[id]) return;
   ER.room2.found[id] = true;
   ER.room2.clickCount++;
+  partyAction('room2_collect', {artifactId: id});
 
   var art = ARTIFACTS.find(function(a) { return a.id === id; });
   if (art) showToast('✨ מָצָאתָ: ' + art.name + '!');
+
+  partyAction('room2_collect', { artifactId: id });
 
   var foundCount = Object.values(ER.room2.found).filter(Boolean).length;
   var total = ARTIFACTS.length;
@@ -592,6 +606,7 @@ function stepRoom3(idx) {
   if (cellType === 0) {
     // מלכודת!
     ER.room3.wrongSteps++;
+    partyAction('room3_move', { pos: ER.room3.currentPos, wrongSteps: ER.room3.wrongSteps, solved: false });
     if (fb) fb.innerHTML = '<div style="color:#ff6b6b;font-weight:700;animation:shake 0.3s;">💥 מַלְכּוֹדֶת! נַסֵּה דֶּרֶךְ אַחֶרֶת</div>';
     // flash effect
     setTimeout(function() {
@@ -605,10 +620,12 @@ function stepRoom3(idx) {
 
   if (idx === lvl.end) {
     ER.room3.solved = true;
+    partyAction('room3_move', { pos: idx, wrongSteps: ER.room3.wrongSteps, solved: true });
     roomComplete(3, 90);
     return;
   }
 
+  partyAction('room3_move', { pos: idx, wrongSteps: ER.room3.wrongSteps, solved: false });
   if (fb) fb.innerHTML = '<div style="color:#13ecc8;font-size:13px;">✓ צַעַד טוֹב!</div>';
   setTimeout(function() { showRoom3(); }, 200);
 }
@@ -746,10 +763,12 @@ function rotateRing4(ringId) {
   setTimeout(function() {
     if (isRingsAligned()) {
       ER.room4.solved = true;
+      partyAction('room4_rotate', { rings: ER.room4.rings, solved: true });
       var fb = document.getElementById('room4-feedback');
       if (fb) fb.innerHTML = '<div style="color:#FFD700;font-weight:700;font-size:16px;animation:pulse-txt 1s ease infinite;">✨ הַיָּם נִקְרַע! \'אָשִׁירָה לַה\' כִּי גָאֹה גָּאָה\' — יְצָאתֶם לְחֵרוּת!</div>';
       setTimeout(function() { roomComplete(4, 100); }, 2000);
     } else {
+      partyAction('room4_rotate', { rings: ER.room4.rings, solved: false });
       showRoom4();
     }
   }, 200);
@@ -799,7 +818,7 @@ function roomComplete(roomNum, points) {
     '</div>',
 
     roomNum < 4
-      ? '<button onclick="showRoom('+(roomNum+1)+')" style="background:linear-gradient(135deg,#FFD700,#ff8c00);color:#000;font-weight:900;font-size:18px;padding:18px 48px;border:none;border-radius:100px;cursor:pointer;font-family:Heebo,sans-serif;box-shadow:0 8px 32px rgba(255,215,0,0.4);">הַבָּא — חֶדֶר '+(roomNum+1)+' →</button>'
+      ? '<button onclick="partyAction(\'next_room\',{room:'+(roomNum+1)+'}); showRoom('+(roomNum+1)+')" style="background:linear-gradient(135deg,#FFD700,#ff8c00);color:#000;font-weight:900;font-size:18px;padding:18px 48px;border:none;border-radius:100px;cursor:pointer;font-family:Heebo,sans-serif;box-shadow:0 8px 32px rgba(255,215,0,0.4);">הַבָּא — חֶדֶר '+(roomNum+1)+' →</button>'
       : '<button onclick="showEscapeVictory()" style="background:linear-gradient(135deg,#FFD700,#ff8c00);color:#000;font-weight:900;font-size:18px;padding:18px 48px;border:none;border-radius:100px;cursor:pointer;font-family:Heebo,sans-serif;box-shadow:0 8px 32px rgba(255,215,0,0.4);">🏆 לוּחַ הֶעָלָאָה!</button>',
 
     '<style>@keyframes bounce-in{0%{transform:scale(0)}60%{transform:scale(1.3)}100%{transform:scale(1)}}</style>',
@@ -867,6 +886,7 @@ var HINTS = {
 
 function showHint(room) {
   ER.hintsUsed++;
+  partyAction('hint', { room: room });
   if (currentUser) {
     currentUser.points = Math.max(0, (currentUser.points || 0) - 10);
     saveUser(currentUser);
@@ -886,4 +906,268 @@ function shuffleArray(arr) {
     var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
   }
   return arr;
+}
+
+// ============================================================
+//  PartyKit — סִינְכְּרוֹן קְבוּצָתִי בִּזְמַן אֱמֶת
+// ============================================================
+var PARTY_HOST = 'kaitana-escape.rafia22110.partykit.dev';
+var _partySocket = null;
+var _isGroupLeader = false;
+
+function partyConnect(roomCode, playerName, isLeader) {
+  _isGroupLeader = isLeader;
+  try {
+    var wsUrl = 'wss://' + PARTY_HOST + '/parties/main/' + roomCode.toLowerCase();
+    _partySocket = new WebSocket(wsUrl);
+  } catch (e) {
+    console.warn('PartyKit: לֹא נִיתַּן לִיצֹר חִיבּוּר', e);
+    return;
+  }
+
+  _partySocket.onopen = function() {
+    partySend({ type: 'join', playerName: playerName || 'שַׁחְקָן' });
+    if (isLeader) showToast('🟢 חֶדֶר קְבוּצָתִי פָּעִיל — מְחוּבָּר!');
+    else showToast('🟢 הִצְטָרַפְתָּ לְחֶדֶר — מְסוּנְכְּרָן!');
+  };
+
+  _partySocket.onmessage = function(evt) {
+    try {
+      var msg = JSON.parse(evt.data);
+      if (msg.type === 'sync') {
+        // שחקנים שאינם מנהלים — עדכון state מהשרת
+        if (!_isGroupLeader) {
+          partyApplyRemoteState(msg.state, msg.lastAction);
+        }
+        // עדכן רשימת שחקנים לכולם
+        if (msg.state && msg.state.players) {
+          updatePlayersList(msg.state.players);
+        }
+      }
+    } catch(e) {}
+  };
+
+  _partySocket.onerror = function() {
+    showToast('⚠️ חִיבּוּר מְקוּוָן לֹא זָמִין — מַצָּב רָגִיל');
+  };
+
+  _partySocket.onclose = function() {
+    _partySocket = null;
+  };
+}
+
+function partySend(msg) {
+  if (_partySocket && _partySocket.readyState === 1) {
+    _partySocket.send(JSON.stringify(msg));
+  }
+}
+
+function partyAction(actionType, data) {
+  if (_isGroupLeader) {
+    partySend({ type: 'action', action: actionType, data: data || {} });
+  }
+}
+
+function partyApplyRemoteState(state, lastAction) {
+  if (!state) return;
+
+  // עדכן חדר נוכחי אם השתנה
+  if (state.currentRoom && state.currentRoom !== ER.currentRoom) {
+    ER.currentRoom = state.currentRoom;
+    if (state.startTime && !ER.startTime) {
+      ER.startTime = state.startTime;
+    }
+    showRoom(state.currentRoom);
+    return;
+  }
+
+  // עדכן state לפי הפעולה האחרונה
+  if (lastAction) {
+    applyRemoteAction(lastAction.action, lastAction.data);
+  }
+}
+
+function applyRemoteAction(action, data) {
+  if (!action) return;
+
+  if (action === 'start') {
+    ER.startTime = data.startTime || Date.now();
+    ER.currentRoom = 1;
+    showRoom(1);
+    return;
+  }
+
+  if (action === 'room1_puzzle' && ER.currentRoom === 1) {
+    ER.room1.currentPuzzleIndex = data.index || 0;
+    if (data.solved) {
+      ER.room1.solved = true;
+      roomComplete(1, 80);
+    } else {
+      showRoom1();
+    }
+    return;
+  }
+
+  if (action === 'room2_collect' && ER.currentRoom === 2) {
+    if (data.artifactId) {
+      ER.room2.found[data.artifactId] = true;
+    }
+    var foundCount = Object.values(ER.room2.found).filter(Boolean).length;
+    if (foundCount >= ARTIFACTS.length) {
+      ER.room2.solved = true;
+      roomComplete(2, 70);
+    } else {
+      showRoom2();
+    }
+    return;
+  }
+
+  if (action === 'room3_move' && ER.currentRoom === 3) {
+    ER.room3.currentPos = data.pos || 0;
+    ER.room3.wrongSteps = data.wrongSteps || 0;
+    if (data.pos !== undefined && ER.room3.path.indexOf(data.pos) < 0) {
+      ER.room3.path.push(data.pos);
+    }
+    if (data.solved) {
+      ER.room3.solved = true;
+      roomComplete(3, 90);
+    } else {
+      showRoom3();
+    }
+    return;
+  }
+
+  if (action === 'room4_rotate' && ER.currentRoom === 4) {
+    if (data.rings) ER.room4.rings = data.rings;
+    if (data.solved) {
+      ER.room4.solved = true;
+      roomComplete(4, 100);
+    } else {
+      showRoom4();
+    }
+    return;
+  }
+
+  if (action === 'next_room') {
+    ER.currentRoom = data.room;
+    showRoom(data.room);
+    return;
+  }
+
+  if (action === 'hint') {
+    ER.hintsUsed++;
+  }
+}
+
+function updatePlayersList(players) {
+  var el = document.getElementById('party-players');
+  if (!el) {
+    // צור אלמנט צף לרשימת שחקנים
+    el = document.createElement('div');
+    el.id = 'party-players';
+    el.style.cssText = 'position:fixed;bottom:12px;left:12px;background:rgba(0,0,0,0.7);color:#13ecc8;font-size:12px;padding:6px 14px;border-radius:100px;z-index:10001;font-family:Heebo,sans-serif;direction:rtl;backdrop-filter:blur(6px);border:1px solid rgba(19,236,200,0.3);';
+    document.body.appendChild(el);
+  }
+  if (players && players.length > 0) {
+    el.textContent = '👥 ' + players.join(' · ');
+    el.style.display = '';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function partyDisconnect() {
+  if (_partySocket) {
+    _partySocket.close();
+    _partySocket = null;
+  }
+  _isGroupLeader = false;
+  var el = document.getElementById('party-players');
+  if (el) el.style.display = 'none';
+}
+
+// ============================================================
+//  PartyKit — סִינְכְּרוּן קְבוּצָתִי בִּזְמַן אֲמִיתִּי
+//  HOST יוגדר אחרי: npx partykit deploy
+// ============================================================
+var PARTY_HOST = 'kaitana-escape.rafia22110.partykit.dev';
+var _partySocket = null;
+var _isGroupLeader = false;
+
+function partyConnect(roomCode, playerName, isLeader) {
+  _isGroupLeader = isLeader;
+  var wsUrl = 'wss://' + PARTY_HOST + '/parties/main/' + roomCode.toLowerCase();
+  try {
+    _partySocket = new WebSocket(wsUrl);
+    _partySocket.onopen = function() {
+      partySend({ type: 'join', playerName: playerName || 'שחקן' });
+      if (isLeader) showToast('🟢 חֶדֶר קְבוּצָתִי פָּעִיל!');
+      else showToast('🟢 הִצְטָרַפְתָּ לְחֶדֶר בְּהַצְלָחָה!');
+    };
+    _partySocket.onmessage = function(evt) {
+      try {
+        var msg = JSON.parse(evt.data);
+        if (msg.type === 'sync' && !_isGroupLeader) {
+          partyApplyRemoteState(msg.state, msg.lastAction);
+        }
+        if (msg.state && msg.state.players) updatePlayersList(msg.state.players);
+      } catch(e) {}
+    };
+    _partySocket.onerror = function() {
+      showToast('⚠️ מֵצַב מְחֻבָּר לֹא זָמִין — מְשַׂחֵק בְּמֵצַב רָגִיל');
+    };
+  } catch(e) {
+    console.warn('PartyKit not available:', e);
+  }
+}
+
+function partySend(msg) {
+  if (_partySocket && _partySocket.readyState === 1) {
+    try { _partySocket.send(JSON.stringify(msg)); } catch(e) {}
+  }
+}
+
+function partyAction(actionType, data) {
+  if (_isGroupLeader) partySend({ type: 'action', action: actionType, data: data || {} });
+}
+
+function partyApplyRemoteState(state, lastAction) {
+  if (!state) return;
+  if (state.currentRoom && state.currentRoom !== ER.currentRoom) {
+    ER.currentRoom = state.currentRoom;
+    showRoom(state.currentRoom);
+    return;
+  }
+  if (lastAction) applyRemoteAction(lastAction.action, lastAction.data);
+}
+
+function applyRemoteAction(action, data) {
+  if (!action || !data) return;
+  if (action === 'room1_puzzle' && ER.currentRoom === 1) {
+    ER.room1.currentPuzzleIndex = data.index || 0;
+    if (data.solved) { ER.room1.solved = true; roomComplete(1, 80); } else showRoom1();
+  }
+  if (action === 'room2_collect' && ER.currentRoom === 2) {
+    if (data.artifactId) { ER.room2.found[data.artifactId] = true; showRoom2(); }
+  }
+  if (action === 'room3_move' && ER.currentRoom === 3) {
+    ER.room3.currentPos = data.pos || 0;
+    ER.room3.wrongSteps = data.wrongSteps || 0;
+    if (data.solved) { ER.room3.solved = true; roomComplete(3, 90); } else showRoom3();
+  }
+  if (action === 'room4_rotate' && ER.currentRoom === 4) {
+    if (data.rings) ER.room4.rings = data.rings;
+    if (data.solved) { ER.room4.solved = true; roomComplete(4, 100); } else showRoom4();
+  }
+  if (action === 'hint') ER.hintsUsed++;
+}
+
+function updatePlayersList(players) {
+  var el = document.getElementById('party-players');
+  if (el && players && players.length > 0) el.textContent = '👥 ' + players.join(' · ');
+}
+
+function partyDisconnect() {
+  if (_partySocket) { try { _partySocket.close(); } catch(e) {} }
+  _partySocket = null; _isGroupLeader = false;
 }
