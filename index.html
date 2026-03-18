@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<!--
+   ______                            __
+  / ____/___  ____ ___  ____  __  __/ /____  _____
+ / /   / __ \/ __ `__ \/ __ \/ / / / __/ _ \/ ___/
+/ /___/ /_/ / / / / / / /_/ / /_/ / /_/  __/ /
+\____/\____/_/ /_/ /_/ .___/\__,_/\__/\___/_/
+                    /_/
+        Created with Perplexity Computer
+        https://www.perplexity.ai/computer
+-->
+<meta name="generator" content="Perplexity Computer">
+<meta name="author" content="Perplexity Computer">
+<meta property="og:see_also" content="https://www.perplexity.ai/computer">
+<link rel="author" href="https://www.perplexity.ai/computer">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>קַיְטָנָה דִּיגִיטָלִית פֶּסַח תשפ"ו</title>
+<meta name="description" content="מָסָע דִּיגִיטָלִי אִינְטֶרְאַקְטִיבִי לְחַג הַפֶּסַח — חִידּוֹת, מִשִּׂימוֹת יוֹמִיּוֹת, וְלוּחַ תּוֹצָאוֹת">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300..900&family=Frank+Ruhl+Libre:wght@300..900&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=chillax@400,500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="v2.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-screen" class="login-screen">
+  <div class="login-bg"></div>
+  <div class="login-box">
+    <div class="login-logo">
+      <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-label="לוגו קייטנה פסח">
+        <circle cx="26" cy="26" r="24" fill="var(--color-primary)" opacity="0.15"/>
+        <path d="M26 8 L31 18 L42 19.5 L34 27 L36.5 38 L26 32.5 L15.5 38 L18 27 L10 19.5 L21 18 Z" fill="var(--color-gold)" stroke="var(--color-gold-hover)" stroke-width="0.5"/>
+        <path d="M26 14 L29 20 L36 21 L31 26 L32.5 33 L26 30 L19.5 33 L21 26 L16 21 L23 20 Z" fill="var(--color-primary)"/>
+      </svg>
+      <div>
+        <div class="login-title-heb">קַיְטָנָה דִּיגִיטָלִית</div>
+        <div class="login-subtitle-heb">פֶּסַח תשפ"ו</div>
+      </div>
+    </div>
+
+    <div class="login-tabs">
+      <button class="login-tab active" data-tab="student" onclick="switchLoginTab('student')">תַּלְמִיד</button>
+      <button class="login-tab" data-tab="teacher" onclick="switchLoginTab('teacher')">מוֹרֶה</button>
+    </div>
+
+    <!-- Student Login -->
+    <div id="tab-student" class="login-form">
+      <p class="login-hint">יֵשׁ לְךָ קוֹד? הַכְנֵס אוֹתוֹ. חָדָשׁ? צוֹר פְּרוֹפִיל חָדָשׁ.</p>
+      <div class="login-field-group">
+        <input type="text" id="student-code-input" class="login-input" placeholder="קוֹד כְּנִיסָה (לְמָשָׁל: AB3K7X)" maxlength="8" autocomplete="off">
+        <button class="btn btn-primary" onclick="loginStudent()">כְּנִיסָה</button>
+      </div>
+      <div class="login-divider"><span>אוֹ</span></div>
+      <div class="login-new">
+        <input type="text" id="new-name" class="login-input" placeholder="שֵׁם מָלֵא">
+        <select id="new-class" class="login-input">
+          <option value="">בְּחַר כִּיתָה</option>
+          <option value="א1">א1</option><option value="א2">א2</option>
+          <option value="ב1">ב1</option><option value="ב2">ב2</option>
+          <option value="ג1">ג1</option><option value="ג2">ג2</option>
+          <option value="ד1">ד1</option><option value="ד2">ד2</option>
+          <option value="ה1">ה1</option><option value="ה2">ה2</option>
+          <option value="ו1">ו1</option><option value="ו2">ו2</option>
+        </select>
+        <button class="btn btn-ghost" onclick="registerNewStudent()">צוֹר פְּרוֹפִיל חָדָשׁ</button>
+      </div>
+      <div class="login-error" id="student-login-error"></div>
+    </div>
+
+    <!-- Teacher Login -->
+    <div id="tab-teacher" class="login-form" style="display:none">
+      <p class="login-hint">כְּנִיסַת מוֹרֶה — גִּישָׁה לְנֶקֻדַּאוֹפִיס וְנִיהוּל הַכִּיתָה</p>
+      <input type="text"     id="teacher-name-input" class="login-input" placeholder="שֵׁם הַמּוֹרֶה">
+      <input type="password" id="teacher-pass-input" class="login-input" placeholder="סִיסְמָה" value="">
+      <button class="btn btn-primary" style="width:100%" onclick="loginTeacher()">כְּנִיסַת מוֹרֶה</button>
+      <p class="login-hint" style="margin-top:var(--space-3);font-size:var(--text-xs)">סִיסְמַת בְּרִירַת מֶחְדָּל: <strong>teacher2026</strong></p>
+      <div class="login-error" id="teacher-login-error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="main-app" style="display:none">
+
+<!-- HEADER -->
+<header class="header" id="header">
+  <nav class="nav container">
+    <div class="nav-logo">
+      <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+        <path d="M20 8 L24 16 L32 17 L26 23 L28 31 L20 27 L12 31 L14 23 L8 17 L16 16 Z" fill="var(--color-gold)" stroke="var(--color-gold-hover)" stroke-width="0.5"/>
+      </svg>
+      <span class="logo-text">קַיְטָנָה פֶּסַח</span>
+    </div>
+    <div class="nav-links" id="nav-links">
+      <a href="#journey" onclick="showSection('journey')">מָסָע</a>
+      <a href="#escape"  onclick="showSection('escape')">חֶדֶר בְּרִיחָה</a>
+      <a href="#board"   onclick="showSection('board')">טַבְלָה</a>
+      <a href="#daily"   onclick="showSection('daily')">מִשִּׂימָה</a>
+      <a href="#pharaoh" onclick="showSection('pharaoh')">פַּרְעֹה AI</a>
+      <a href="#class"   onclick="showSection('class')">כִּיתָה</a>
+      <span id="teacher-nav-link" style="display:none"><a href="#teacher" onclick="showSection('teacher')">👩‍🏫 נֶקֻדַּאוֹפִיס</a></span>
+    </div>
+    <div class="nav-user" id="nav-user">
+      <div class="user-chip">
+        <span id="user-name-chip">טוֹעֵן...</span>
+        <span class="points-chip" id="user-points-chip">0 נק'</span>
+      </div>
+      <button class="theme-toggle" data-theme-toggle aria-label="הַחְלֵף מַצָּב תְּצוּגָה">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="btn-logout" onclick="logout()">יְצִיאָה</button>
+    </div>
+  </nav>
+</header>
+
+<!-- ===== HERO 3D ===== -->
+<section class="hero-3d" id="section-hero">
+
+  <!-- Three.js canvas — ים סוף נפתח -->
+  <canvas id="sea-canvas"></canvas>
+
+  <!-- שכבת חלקיקים וסמלים -->
+  <div class="hero-particles" id="hero-particles"></div>
+
+  <!-- תוכן טקסטואלי -->
+  <div class="hero-3d-content">
+    <div class="hero-badge-3d" id="hero-badge-anim">
+      <span class="badge-dot"></span>
+      <span>חַג הַפֶּסַח תשפ"ו</span>
+      <span class="badge-dot"></span>
+    </div>
+
+    <h1 class="hero-3d-title" id="hero-title-anim">
+      <span class="title-line-top">קְרִיעַת</span>
+      <span class="title-line-main">יַם סוּף</span>
+      <span class="title-line-sub">הַקַּיְטָנָה הַדִּיגִיטָלִית</span>
+    </h1>
+
+    <p class="hero-3d-sub" id="hero-sub-anim">
+      מָסָע מֵעַבְדוּת לְחֵרוּת — 3 שָׁבוּעוֹת שֶׁל הַרְפַּתְקָאוֹת, חִידּוֹת וּטֶכְנוֹלוֹגְיָה
+    </p>
+
+    <div class="hero-3d-cta" id="hero-cta-anim">
+      <button class="btn-sea btn-sea-primary" onclick="showSection('journey')">
+        <span class="btn-sea-icon">🌊</span>
+        <span>הַתְחֵל אֶת הַמָּסָע</span>
+      </button>
+      <button class="btn-sea btn-sea-ghost" onclick="showSection('pharaoh')">
+        <span class="btn-sea-icon">🎭</span>
+        <span>שׂוֹחֵחַ עִם פַּרְעֹה</span>
+      </button>
+    </div>
+
+    <div class="hero-3d-stats" id="hero-stats-anim">
+      <div class="stat-3d">
+        <span class="stat-3d-num" id="lb-total-students">—</span>
+        <span class="stat-3d-lbl">גִּיבּוֹרֵי הַמָּסָע</span>
+      </div>
+      <div class="stat-3d-sep"></div>
+      <div class="stat-3d">
+        <span class="stat-3d-num">21</span>
+        <span class="stat-3d-lbl">יְמֵי הַרְפַּתְקָה</span>
+      </div>
+      <div class="stat-3d-sep"></div>
+      <div class="stat-3d">
+        <span class="stat-3d-num">7</span>
+        <span class="stat-3d-lbl">שִׁלְבֵי הַמָּסָע</span>
+      </div>
+    </div>
+
+    <!-- progress bar -->
+    <div class="my-progress-box" id="my-progress-box" style="display:none">
+      <div class="my-progress-label">
+        <span>הַהִתְקַדְּמוּת שֶׁלְּךָ</span>
+        <span id="my-progress-pts">0 נְקֻדּוֹת</span>
+      </div>
+      <div class="my-progress-bar-wrap"><div class="my-progress-bar-fill" id="my-progress-fill" style="width:0%"></div></div>
+      <div class="my-stage-label">שָׁלָב <span id="my-stage-num">1</span> מִתּוֹךְ 7</div>
+    </div>
+  </div>
+
+  <!-- אלמנטים צפים -->
+  <div class="float-elements">
+    <div class="float-el fe-1">💻</div>
+    <div class="float-el fe-2">🕊️</div>
+    <div class="float-el fe-3">⚡</div>
+    <div class="float-el fe-4">🌟</div>
+    <div class="float-el fe-5">🔮</div>
+    <div class="float-el fe-6">📡</div>
+    <div class="float-el fe-7">✡️</div>
+    <div class="float-el fe-8">🚀</div>
+  </div>
+
+  <!-- גלי מים בתחתית -->
+  <div class="sea-waves">
+    <svg class="wave wave-1" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0,60 C240,120 480,0 720,60 C960,120 1200,0 1440,60 L1440,120 L0,120 Z" fill="rgba(26,107,110,0.3)"/>
+    </svg>
+    <svg class="wave wave-2" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0,40 C360,100 720,0 1080,60 C1260,90 1380,20 1440,40 L1440,120 L0,120 Z" fill="rgba(26,107,110,0.5)"/>
+    </svg>
+    <svg class="wave wave-3" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0,80 C180,20 360,100 540,60 C720,20 900,100 1080,60 C1260,20 1380,80 1440,60 L1440,120 L0,120 Z" fill="rgba(11,61,64,0.8)"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ===== JOURNEY MAP ===== -->
+<section class="journey" id="section-journey" style="display:none">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">מַפַּת הַמָּסָע</span>
+      <h2>7 שְׁלָבִים מֵעַבְדוּת לְחֵרוּת</h2>
+      <p class="section-desc">כָּל יוֹם נִפְתָּח שָׁלָב חָדָשׁ — הַשְׁלֵם מִשִּׂימוֹת כְּדֵי לִפְתֹּחַ אֶת הַדֶּרֶךְ הַבָּאָה</p>
+    </div>
+    <div class="journey-steps" id="journey-steps-container">
+      <!-- Generated by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ===== ESCAPE ROOM ===== -->
+<section class="escape-room" id="section-escape" style="display:none">
+  <div class="container">
+    <div class="section-header light">
+      <span class="section-tag">🔓 חֶדֶר בְּרִיחָה דִּיגִיטָלִי</span>
+      <h2>פְּתַח אֶת שַׁעֲרֵי הַפִּירָמִידָה</h2>
+      <p class="section-desc">4 חֲדָרִים אֲמִיתִּיִּים עִם חִידּוֹת, מִלְכּוֹדוֹת וְחִיפּוּשׁ אוֹצָרוֹת — כִּשְׂחַק רֶשֶׁת אֲמִיתִּי!</p>
+    </div>
+
+    <!-- כַּרְטִיסֵי חֲדָרִים לְהַצָּגָה -->
+    <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-bottom:32px;">
+      <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid #c48c1a44;border-radius:16px;padding:20px 24px;width:200px;text-align:center;color:#fff;">
+        <div style="font-size:2rem;">🔡</div>
+        <div style="color:#c48c1a;font-weight:700;margin:6px 0 4px;">חֶדֶר 1</div>
+        <div style="font-size:.85rem;opacity:.8;">כְּנִיסָה לַפִּירָמִידָה</div>
+        <div style="font-size:.75rem;color:#00d4ff;margin-top:4px;">חִידוֹת חֲרָטוּמִּים</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid #c48c1a44;border-radius:16px;padding:20px 24px;width:200px;text-align:center;color:#fff;">
+        <div style="font-size:2rem;">🏺</div>
+        <div style="color:#c48c1a;font-weight:700;margin:6px 0 4px;">חֶדֶר 2</div>
+        <div style="font-size:.85rem;opacity:.8;">אוֹצַר פַּרְעֹה</div>
+        <div style="font-size:.75rem;color:#00d4ff;margin-top:4px;">חֲפֵשׂ חֲפָצִים עַתִּיקִים</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid #c48c1a44;border-radius:16px;padding:20px 24px;width:200px;text-align:center;color:#fff;">
+        <div style="font-size:2rem;">👁️</div>
+        <div style="color:#c48c1a;font-weight:700;margin:6px 0 4px;">חֶדֶר 3</div>
+        <div style="font-size:.85rem;opacity:.8;">הֵיכַל הַמַּלְכּוֹדוֹת</div>
+        <div style="font-size:.75rem;color:#00d4ff;margin-top:4px;">נַוֵּט עַל הָאֲרִיחִים</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid #c48c1a44;border-radius:16px;padding:20px 24px;width:200px;text-align:center;color:#fff;">
+        <div style="font-size:2rem;">💫</div>
+        <div style="color:#c48c1a;font-weight:700;margin:6px 0 4px;">חֶדֶר 4</div>
+        <div style="font-size:.85rem;opacity:.8;">חֲדַר הַקְּבוּרָה</div>
+        <div style="font-size:.75rem;color:#00d4ff;margin-top:4px;">יַיֵּשֶׁר טַבְּעוֹת הָאֵנֶרְגְיָה</div>
+      </div>
+    </div>
+
+    <!-- כַּפְתּוֹר כְּנִיסָה מְרַכְּזִי -->
+    <div style="text-align:center;">
+      <button
+        onclick="openEscapeRooms()"
+        style="
+          background: linear-gradient(135deg, #c48c1a, #f0c040);
+          color: #1a1a2e;
+          border: none;
+          border-radius: 50px;
+          padding: 18px 48px;
+          font-size: 1.25rem;
+          font-weight: 800;
+          font-family: inherit;
+          cursor: pointer;
+          box-shadow: 0 0 30px #c48c1a66;
+          letter-spacing: 0.02em;
+          transition: transform .15s, box-shadow .15s;
+        "
+        onmouseover="this.style.transform='scale(1.05)';this.style.boxShadow='0 0 45px #c48c1a99';"
+        onmouseout="this.style.transform='scale(1)';this.style.boxShadow='0 0 30px #c48c1a66';"
+      >
+        🚪 כָּנֵס לַפִּירָמִידָה!
+      </button>
+      <p style="margin-top:14px;color:#888;font-size:.85rem;direction:rtl;">
+        מַשְׂחֲקִים בְּקְבוּצָה? תַּלְמִיד אֶחָד מַשְׁתֵּף מָסָךְ — כּוּלָּם מַחְלִיטִים יַחַד 🎮
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== LEADERBOARD ===== -->
+<section class="leaderboard-section" id="section-board" style="display:none">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">🏆 תַּחֲרוּת</span>
+      <h2>טַבְלַת גִּיבּוֹרֵי הַמָּסָע</h2>
+      <p class="section-desc">כָּל הִשְׁתַּתְּפוּת מְקָרֶבֶת אוֹתְךָ לְפִסְגַּת הַטַּבְלָה</p>
+    </div>
+    <div class="leaderboard-wrapper">
+      <div class="leaderboard-podium" id="lb-podium"><!-- JS --></div>
+      <div class="leaderboard-list" id="lb-list">
+        <div class="lb-header"><span>#</span><span>שֵׁם</span><span>שָׁלָב</span><span>נְקֻדּוֹת</span></div>
+        <div id="lb-rows"><!-- JS --></div>
+      </div>
+      <div class="tribes" id="tribes-section"><!-- JS --></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DAILY MISSIONS ===== -->
+<section class="daily-mission" id="section-daily" style="display:none">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">📅 מִשִּׂימָה יוֹמִית</span>
+      <h2>מַה הַמִּשִּׂימָה לְהַיּוֹם?</h2>
+    </div>
+    <div class="daily-grid" id="daily-grid"><!-- JS --></div>
+  </div>
+</section>
+
+<!-- ===== PHARAOH AI ===== -->
+<section class="pharaoh-section" id="section-pharaoh" style="display:none">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">🤖 בִּינָה מְלָאכוּתִית</span>
+      <h2>שׂוֹחֵחַ עִם פַּרְעֹה!</h2>
+      <p class="section-desc">בּוֹט AI מְיֻחָד מְדַמֶּה אֶת פַּרְעֹה — נַסֵּה לְשַׁכְנֵעַ אוֹתוֹ לְשַׁחְרֵר אֶת עַם יִשְׂרָאֵל</p>
+    </div>
+    <div class="pharaoh-container">
+      <div class="pharaoh-avatar">
+        <div class="pharaoh-avatar-inner">🏛️</div>
+        <div class="pharaoh-name">פַּרְעֹה רַעַמְסֵס הַשֵּׁנִי</div>
+        <div class="pharaoh-status" id="pharaoh-status">מְחַכֶּה לְשִׂיחָה...</div>
+      </div>
+      <div class="chat-window">
+        <div class="chat-messages" id="chat-messages">
+          <div class="chat-msg pharaoh-msg">
+            <div class="msg-bubble">שָׁלוֹם לְךָ, בֶּן יִשְׂרָאֵל. מָה תֹּאמַר לִי? עַמְּךָ לֹא יֵצֵא מִמִּצְרָיִם!</div>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" class="chat-input" placeholder="כְּתֹב תְּשׁוּבָה לְפַרְעֹה..." onkeydown="if(event.key==='Enter')sendToPharaoh()">
+          <button class="btn btn-primary" onclick="sendToPharaoh()">שְׁלַח</button>
+        </div>
+        <div class="chat-hint">כָּל שִׂיחָה מְעַנְיֶנֶת מַזְכָּה בְּ +15 נְקֻדּוֹת</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CLASS BOARD ===== -->
+<section class="class-section" id="section-class" style="display:none">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">📋 אֵזוֹר כִּיתָתִי</span>
+      <h2>לוּחַ מוֹדָעוֹת וְכִיתָה</h2>
+    </div>
+    <div class="class-grid">
+      <!-- Announcements -->
+      <div class="class-card">
+        <h3 class="class-card-title">📢 מוֹדָעוֹת</h3>
+        <div id="announcements-list" class="announcements-list">
+          <div class="loading-msg">טוֹעֵן מוֹדָעוֹת...</div>
+        </div>
+      </div>
+      <!-- Classroom Games -->
+      <div class="class-card">
+        <h3 class="class-card-title">🎮 מִשְׂחָקֵי רֶשֶׁת</h3>
+        <div class="games-grid">
+          <a class="game-btn" href="https://kahoot.com" target="_blank" rel="noopener">
+            <span class="game-icon">🎯</span>
+            <span>Kahoot — חִידּוֹן</span>
+          </a>
+          <a class="game-btn" href="https://quizlet.com" target="_blank" rel="noopener">
+            <span class="game-icon">🃏</span>
+            <span>Quizlet — כַּרְטִיסִיּוֹת</span>
+          </a>
+          <a class="game-btn" href="https://wordwall.net" target="_blank" rel="noopener">
+            <span class="game-icon">🧩</span>
+            <span>Wordwall — מִשְׂחָקֵי מִלִּים</span>
+          </a>
+          <a class="game-btn" href="https://mentimeter.com" target="_blank" rel="noopener">
+            <span class="game-icon">☁️</span>
+            <span>Mentimeter — עֲנַן מִלִּים</span>
+          </a>
+          <a class="game-btn" href="https://www.blooket.com" target="_blank" rel="noopener">
+            <span class="game-icon">👾</span>
+            <span>Blooket — מִשְׂחָק עָתִידָנִי</span>
+          </a>
+          <a class="game-btn" href="https://gimkit.com" target="_blank" rel="noopener">
+            <span class="game-icon">🚀</span>
+            <span>Gimkit — מִשְׂחָק מִמֻּשְׂחָק</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TEACHER PANEL ===== -->
+<section class="teacher-section" id="section-teacher" style="display:none">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">👩‍🏫 נֶקֻדַּאוֹפִיס</span>
+      <h2>לוּחַ בַּקָּרָה לַמּוֹרֶה</h2>
+    </div>
+    <div class="teacher-grid">
+
+      <!-- Announcement Post -->
+      <div class="teacher-card">
+        <h3 class="teacher-card-title">📢 פַּרְסֵם מוֹדָעָה</h3>
+        <input type="text" id="ann-title" class="login-input" placeholder="כּוֹתֶרֶת הַמּוֹדָעָה">
+        <textarea id="ann-body" class="mission-textarea" placeholder="תּוֹכֶן הַמּוֹדָעָה..." rows="3"></textarea>
+        <select id="ann-type" class="login-input">
+          <option value="הודעה">📢 הוֹדָעָה כְּלָלִית</option>
+          <option value="משחק">🎮 מִשְׂחָק / פְּעִילוּת</option>
+          <option value="קישור">🔗 קִישׁוּר</option>
+          <option value="קובץ">📎 קוֹבֶץ / תְּמוּנָה</option>
+          <option value="משימה">📝 מִשִּׂימָה</option>
+        </select>
+        <input type="url" id="ann-url" class="login-input" placeholder="קִישׁוּר (אֵינוֹ חוֹבָה)">
+        <button class="btn btn-primary" style="width:100%" onclick="publishAnnouncement()">פַּרְסֵם 🚀</button>
+      </div>
+
+      <!-- Add Points -->
+      <div class="teacher-card">
+        <h3 class="teacher-card-title">⭐ הוֹסֵף נְקֻדּוֹת לְתַלְמִיד</h3>
+        <input type="text" id="t-student-code" class="login-input" placeholder="קוֹד תַּלְמִיד">
+        <input type="number" id="t-points-val"   class="login-input" placeholder="כַּמּוּת נְקֻדּוֹת (לְמָשָׁל 50)" min="1" max="500">
+        <button class="btn btn-primary" style="width:100%" onclick="teacherAddPoints()">הוֹסֵף נְקֻדּוֹת ✓</button>
+      </div>
+
+      <!-- Students List -->
+      <div class="teacher-card">
+        <h3 class="teacher-card-title">👥 תַּלְמִידִים שֶׁנִּכְנְסוּ</h3>
+        <button class="btn btn-ghost" style="margin-bottom:var(--space-3)" onclick="loadAllStudents()">רַעֲנֵן רְשִׁימָה</button>
+        <div id="students-list" class="students-list">לְחַץ רַעֲנֵן</div>
+      </div>
+
+      <!-- Open Class -->
+      <div class="teacher-card">
+        <h3 class="teacher-card-title">🚪 פְּתַח כִּיתָה / שִׁלְבֵי יוֹם</h3>
+        <div class="day-controls">
+          <label class="day-label">יוֹם פָּעִיל בַּמָּסָע:</label>
+          <div class="day-buttons" id="day-buttons">
+            <button class="day-btn active" onclick="setActiveDay(1)">יוֹם 1</button>
+            <button class="day-btn" onclick="setActiveDay(2)">יוֹם 2</button>
+            <button class="day-btn" onclick="setActiveDay(3)">יוֹם 3</button>
+            <button class="day-btn" onclick="setActiveDay(4)">יוֹם 4</button>
+            <button class="day-btn" onclick="setActiveDay(5)">יוֹם 5</button>
+          </div>
+        </div>
+        <div style="margin-top:var(--space-4)">
+          <button class="btn btn-primary" style="width:100%" onclick="openGoogleSheets()">פְּתַח Google Sheets 📊</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</div><!-- /main-app -->
+
+<!-- MISSION MODAL -->
+<div class="modal-overlay" id="mission-modal" style="display:none" onclick="closeMission(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeMission()">✕</button>
+    <div class="modal-icon" id="modal-icon">📝</div>
+    <h3 id="modal-title">הַגֵּשׁ אֶת הַמִּשִּׂימָה</h3>
+    <p id="modal-desc">כְּתֹב אֶת תְּשׁוּבָתְךָ כָּאן — הַמּוֹרֶה יִרְאֶה אוֹתָהּ וְיַעֲנִיק לְךָ נְקֻדּוֹת</p>
+    <textarea class="mission-textarea" id="modal-answer" placeholder="כְּתֹב אֶת הַמִּשִּׂימָה שֶׁלְּךָ כָּאן..."></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeMission()">בִּיטּוּל</button>
+      <button class="btn btn-primary" id="modal-submit-btn" onclick="submitMissionFromModal()">שְׁלַח ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" style="display:none"><span id="toast-msg">✅ בֻּצַּע!</span></div>
+
+<script src="config.js"></script>
+<script>// הטעינת מפתח API מקומי אם קיים
+(function(){var s=document.createElement("script");s.src="config.local.js";s.onerror=function(){};document.head.appendChild(s);})();</script>
+<script src="escape-rooms.js"></script>
+<script src="sea3d.js"></script>
+<script src="app.js"></script>
+<script src="v2.js"></script>
+</body>
+</html>
